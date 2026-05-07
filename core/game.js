@@ -1,48 +1,33 @@
-import { GameStatuses } from "./game-statuses";
+import { GameStatuses } from "./settings/settings";
+import { Position } from "./position-game";
+import { Settings } from "./settings/game-settings";
 
 export class Game {
     #status = GameStatuses.SETTINGS;
     #googlePosition = null;
+
+    // player
+    #players = {
+        player1: null,
+        player2: null
+    };
     #numberUtility;
 
     constructor(somethingSimilarNumberUtility) {
         this.#numberUtility = somethingSimilarNumberUtility;
     }
 
-    #settings = {
-        gridSize: {
-            columnsCount: 4,
-            rowsCount: 4
-        },
-        googleJumpInterval: 100
-    }
-
-    /**
-     * Sets the Google jump interval for the settings.
-     *
-     * @param {number} newValue - The new interval value to set. Must be a positive number.
-     * @throws {TypeError} If newValue is not a number.
-     * @throws {TypeError} If newValue is less than or equal to 0.
-     */
-
-    set googleJumpInterval(newValue) {
-        if(typeof newValue !== "number") {
-            throw new TypeError("Argument must be number");
-        }
-
-        if(newValue <= 0) {
-            throw new TypeError("Interval must be number");
-        }
-
-        this.#settings.googleJumpInterval = newValue;
-    }
+    #settings = new Settings();
 
     start() {
         if (this.#status !== GameStatuses.SETTINGS) {
             throw new Error("Game must be in Settings before Start");
         }
 
-        this.#status = GameStatuses.IN_PROGRESS;   
+        this.#status = GameStatuses.IN_PROGRESS; 
+        
+        this.#placePlayers();
+
         this.#makeGooglejump();
 
         setInterval(() => {
@@ -62,6 +47,26 @@ export class Game {
         }
 
         this.#googlePosition = newPosition;
+    }
+
+    // player
+    #getRandomPosition() {
+        return new Position(
+            this.#numberUtility.getRandomIntegerNumber(0, this.#settings.gridSize.columnsCount),
+            this.#numberUtility.getRandomIntegerNumber(0, this.#settings.gridSize.rowsCount)
+        )
+    }
+
+    // player
+    #placePlayers() {
+        const p1 = this.#getRandomPosition()
+        const p2 = this.#getRandomPosition()
+
+        while(p1.equals(p2)) {
+            p2 = this.#getRandomPosition();
+        }
+        this.#players.player1 = p1;
+        this.#players.player2 = p2;
     }
 
     get status() {

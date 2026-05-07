@@ -1,5 +1,5 @@
 import { Game } from "./game";
-import { GameStatuses } from "./game-statuses";
+import { GameStatuses } from "./settings/settings";
 import { ShogunNumberUtility } from "./shogun-number-utility";
 
 const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
