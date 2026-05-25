@@ -14,15 +14,15 @@ export class GoogleSettings {
      */
 
     set googleJumpInterval(newValue) {
-        if(typeof newValue !== "number") {
+        if (typeof newValue !== "number") {
             throw new TypeError("Argument must be number");
         }
 
-        if(newValue <= 0) {
-            throw new TypeError("Interval must be number");
+        if (newValue <= 0) {
+            throw new RangeError("Interval must be greater than 0");
         }
 
-        this.googleJumpInterval = newValue;
+        this.#googleJumpInterval = newValue;
     }
 
     get googleJumpInterval() {

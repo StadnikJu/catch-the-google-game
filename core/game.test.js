@@ -47,5 +47,72 @@ describe("game", () => {
         }
     });
 
-})
+    it("player should be in the Grid after start", async() => {
+        const numberUtil = new ShogunNumberUtility();
 
+        for(let i = 0; i < 100; i++) {
+            const game = new Game(numberUtil);
+            expect(game.player1Position).toBeNull();
+            await game.start();
+            expect(game.player1Position.x).toBeLessThan(game.gridSize.columnsCount);
+            expect(game.player1Position.x).toBeGreaterThanOrEqual(0);
+            expect(game.player1Position.y).toBeLessThan(game.gridSize.rowsCount);
+            expect(game.player1Position.y).toBeGreaterThanOrEqual(0);
+        }
+    });
+
+    it("player should be move in correct directions", async() => {
+        const fakeNumberUtiliti = {
+            *numberGenerator() {
+                yield 0;
+                yield 1;
+                yield 2;
+                yield 1;
+                yield 0;
+                yield 0;
+
+                while(true) {
+                    yield 0;
+                }
+            },
+
+            generator: null,
+
+            getRandomIntegerNumber(from, to) {
+
+                if(!this.generator) {
+                    this.generator = this.numberGenerator();
+                }
+                // return this.values[this.index++];
+                return this.generator.next().value;
+            }
+        }
+
+        const game = new Game(fakeNumberUtiliti);
+        game.gridSize = { columnsCount: 3, rowsCount: 3 };
+        game.start();
+
+        expect(game.positions.player1).toBeDefined();
+        expect(game.positions.player2).toBeDefined();
+
+        //player 1
+        game.movePlayer("player1", "RIGHT");
+        expect(game.positions.player1).toEqual({ x: 1, y: 1 });
+
+        game.movePlayer("player1", "DOWN");
+        expect(game.positions.player1).toEqual({ x: 1, y: 2 });
+
+        // граница (не выходит за поле)
+        game.movePlayer("player1", "DOWN");
+        expect(game.positions.player1).toEqual({ x: 1, y: 2 });
+
+        // двигаем player2 отдельно
+        game.movePlayer("player2", "LEFT");
+        expect(game.positions.player2).toEqual({ x: 1, y: 1 });
+
+        game.movePlayer("player2", "UP");
+        expect(game.positions.player2).toEqual({ x: 1, y: 0 });
+
+        expect(game.positions.player1).toEqual({ x: 1, y: 2 });
+    });
+})
