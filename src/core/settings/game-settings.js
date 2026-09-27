@@ -1,13 +1,15 @@
-import { GridSettings } from "./grid-settings";
-import { GoogleSettings } from "./google-settings";
+import { GridSettings } from "./grid-settings.js";
+import { GoogleSettings } from "./google-settings.js";
 
 export class Settings {
     #grid;
     #google;
+    #pointsToLose;
 
     constructor() {
         this.#grid = new GridSettings(4, 4);
-        this.#google = new GoogleSettings(100);
+        this.#google = new GoogleSettings(1000);
+        this.#pointsToLose = 7;
     }
 
     get grid() {
@@ -43,5 +45,13 @@ export class Settings {
 
     set googleJumpInterval(value) {
         this.#google.googleJumpInterval = value;
+    }
+
+    get pointsToLose() {
+        return this.#pointsToLose;
+    }
+
+    set pointsToLose(value) {
+        this.#pointsToLose = value;
     }
 }

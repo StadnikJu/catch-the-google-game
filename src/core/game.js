@@ -1,6 +1,6 @@
-import { GameStatuses } from "./settings/settings";
-import { Position } from "./position-game";
-import { Settings } from "./settings/game-settings";
+import { GameStatuses } from "../core/settings/settings.js";
+import { Position } from "../core/position-game.js";
+import { Settings } from "./settings/game-settings.js";
 
 export class Game {
     #status = GameStatuses.SETTINGS;
@@ -10,6 +10,20 @@ export class Game {
         google: null,
         player1: null,
         player2: null
+    }
+    #win;
+    #misses = 0;
+    #gameTimeInterval = null;
+    #gameTime = null;
+    #observes = [];
+    #googleJumpInterval = null;
+
+    subscribe (observerFunction) {
+        this.#observes.push(observerFunction);
+    }
+
+    #notify () {
+        this.#observes.forEach((o) => o())
     }
 
     constructor(somethingSimilarNumberUtility) {
@@ -26,15 +40,41 @@ export class Game {
         this.#placePlayerToGrid("player2");
         this.#makeGooglejump();
 
-        setInterval(() => {
-            this.#makeGooglejump()
+        this.#misses = 0;
+        this.#gameTime = 0;
+
+        this.#gameTimeInterval = setInterval(() => {
+            this.#gameTime++;
+            this.#notify();
+        }, 1000);
+
+
+        this.#googleJumpInterval = setInterval(() => {
+
+            this.#misses++;
+
+            if (this.#misses >= this.#settings.pointsToLose) {
+                this.#status = GameStatuses.LOSE;
+
+                clearInterval(this.#gameTimeInterval);
+                clearInterval(this.#googleJumpInterval);
+
+                this.#notify();
+                return;
+            }
+
+            this.#makeGooglejump();
+            this.#notify();
         }, this.#settings.googleJumpInterval);
+
+        this.#notify();
     }
 
     #makeGooglejump() {
         if (this.#status !== GameStatuses.IN_PROGRESS) return;
 
         let newPosition;
+
 
         while (true) {
             newPosition = {
@@ -61,9 +101,17 @@ export class Game {
     }
 
     #placePlayerToGrid(player) {
-        const newPosition = {
-            x: this.#numberUtility.getRandomIntegerNumber(0, this.#settings.gridSize.columnsCount),
-            y: this.#numberUtility.getRandomIntegerNumber(0, this.#settings.gridSize.rowsCount)
+        let newPosition;
+
+        while (true) {
+            newPosition = {
+                x: this.#numberUtility.getRandomIntegerNumber(0, this.#settings.gridSize.columnsCount),
+                y: this.#numberUtility.getRandomIntegerNumber(0, this.#settings.gridSize.rowsCount)
+            };
+
+            if (!this.isCellOccupied(newPosition)) {
+                break;
+            }
         }
 
         this.#positions[player] = newPosition;
@@ -75,14 +123,6 @@ export class Game {
 
     get googlePosition() {
         return this.#positions.google;
-    }
-
-    get playerPosition() {
-        return this.#positions;
-    }
-
-    get positions() {
-        return this.#positions;
     }
 
     get player1Position() {
@@ -97,8 +137,21 @@ export class Game {
         return this.#settings.gridSize;
     }
 
+    get time() {
+        return this.#gameTime;
+    }
+
+    get win() {
+        return this.#win
+    }
+
+    get misses() {
+        return this.#misses;
+    }
+
     set gridSize(value) {
         this.#settings.gridSize = value;
+        this.#notify();
     }
 
     get googleJumpInterval() {
@@ -106,7 +159,16 @@ export class Game {
     }
 
     set googleJumpInterval(value) {
+        if(typeof value !== "number") {
+            throw new TypeError("Arguments must be numbers");
+        }
+
+        if(value <= 0) {
+            throw new TypeError("Interval must be numbers");
+        }
+
         this.#settings.googleJumpInterval = value;
+        this.#notify();
     }
 
     movePlayer(playerNumber, moveDirection) {
@@ -138,9 +200,11 @@ export class Game {
         if (this.isCellOccupied(newPosition, playerNumber)) {
             return; 
         }
-
+    
         this.#positions[playerNumber] = newPosition;
         this.checkWin(playerNumber);
+
+        this.#notify();
     }
 
     isCellOccupied(position, ignorePlayer) {
@@ -149,7 +213,7 @@ export class Game {
 
             const p = this.#positions[player];
 
-            if (p.x === position.x && p.y === position.y) {
+            if (p && p.x === position.x && p.y === position.y) {
                 return true;
             }
         }
@@ -164,7 +228,32 @@ export class Game {
         if (this.#status !== GameStatuses.IN_PROGRESS) return;
 
         if(playerPosition.x === googlePosition.x && playerPosition.y === googlePosition.y) {
+            this.#win = playerNumber === "player1" ? "Player 1" : "Player 2";
+
+            clearInterval(this.#gameTimeInterval);
+            clearInterval(this.#googleJumpInterval);
             this.#status = GameStatuses.WIN;
         }
+    }
+
+    restart() {
+        clearInterval(this.#gameTimeInterval);
+        clearInterval(this.#googleJumpInterval);
+
+        this.#gameTimeInterval = null;
+        this.#googleJumpInterval = null;
+
+        this.#status = GameStatuses.SETTINGS;
+        this.#win = null;
+        this.#misses = 0;
+        this.#gameTime = null;
+
+        this.#positions = {
+            google: null,
+            player1: null,
+            player2: null
+        };
+
+        this.#notify();
     }
 }
