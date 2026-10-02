@@ -170,7 +170,7 @@ select {
     z-index: 10;
 }
 
-.modal-elements:before {
+/* .modal-elements:before {
     content: '';
     position: absolute;
     height: 100%;
@@ -182,7 +182,7 @@ select {
     background-repeat: no-repeat;
     background-position: center center;
     z-index: -1;
-}
+} */
 
 .modal-decoration {
     position: relative;

@@ -1,6 +1,6 @@
 import { GameStatuses } from "../core/settings/settings.js";
 import { Position } from "../core/position-game.js";
-import { Settings } from "./settings/game-settings.js";
+import { Settings } from "../core/settings/game-settings.js";
 
 export class Game {
     #status = GameStatuses.SETTINGS;

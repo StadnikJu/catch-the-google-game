@@ -24,7 +24,7 @@ export class Controller {
 
         this.#view.onGridSizeChange = (gridSize) => {
             this.#model.gridSize = gridSize;
-        };
+        }; 
     }
 
     init() {
