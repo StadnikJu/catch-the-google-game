@@ -21,7 +21,9 @@ function createDTO() {
         googlePosition: game.googlePosition,
         player1Position: game.player1Position,
         player2Position: game.player2Position,
+        googleJumpInterval: game.googleJumpInterval,
         winPlayer: game.win,
+        misses: game.misses,
         timeWin: formatTime(game.time)
     }
     return dto
@@ -60,6 +62,16 @@ wss.on("connection", (channel) => {
             case "cell-occupied": {
                 const { position, ignorePlayer } = action.payload;
                 game.isCellOccupied(position, ignorePlayer);
+                break;
+            }
+            case "grid-size": {
+                const { gridSize } = action.payload;
+                game.gridSize = gridSize;
+                break;
+            }
+            case "google-jump-interval": {
+                const { value } = action.payload;
+                game.googleJumpInterval = value;
                 break;
             }
         }

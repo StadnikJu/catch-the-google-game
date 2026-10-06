@@ -52,34 +52,30 @@ export class GameProxy {
         return this.#stateCache.gridSize;
     }
 
-    // 8
     get time() {
-
+        return this.#stateCache.timeWin;
     }
 
-    // 9
     get win() {
-        
+        return this.#stateCache.winPlayer;
     }
 
-    // 10
     get misses() {
-        
+        return this.#stateCache.misses;
     }
 
-    // 11
     get googleJumpInterval() {
-        
+        return this.#stateCache.googleJumpInterval;
     }
 
-    // 1
     set googleJumpInterval(value) {
-       
+       const action = {type: "google-jump-interval", payload: {value}};
+       this.#socket.send(JSON.stringify(action));
     }
 
-    // 12
     set gridSize(value) {
-
+        const action = {type: "grid-size", payload: {gridSize: value}}
+        this.#socket.send(JSON.stringify(action));
     }
 
     movePlayer(playerNumber, moveDirection) {
